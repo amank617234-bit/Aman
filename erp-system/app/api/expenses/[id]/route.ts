@@ -47,7 +47,7 @@ export async function PUT(
 
   const body = await request.json();
 
-  const categoryRecord =
+  let categoryRecord =
     await prisma.expensecategory.findFirst({
       where: {
         name: body.category,
@@ -55,10 +55,26 @@ export async function PUT(
     });
 
   if (!categoryRecord) {
-    return NextResponse.json(
-      { error: "Category not found" },
-      { status: 400 }
-    );
+    let tenantRecord = await prisma.tenant.findUnique({ where: { id: 1 } });
+    if (!tenantRecord) {
+      tenantRecord = await prisma.tenant.create({
+        data: {
+          business_name: "Default Tenant",
+          email: "default@local",
+          updated_at: new Date(),
+        },
+      });
+    }
+
+    categoryRecord = await prisma.expensecategory.create({
+      data: {
+        tenant_id: tenantRecord.id,
+        name: body.category || "Others",
+        description: body.category
+          ? `${body.category} expenses`
+          : "Auto-created category",
+      },
+    });
   }
 
   const expense = await prisma.expense.update({

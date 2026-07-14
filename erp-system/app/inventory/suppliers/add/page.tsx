@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import AddSupplierForm from "./supplier";
+import AddSupplierForm from "./components/AddSupplierForm";
 
 export default function AddSupplierPage() {
   return (
